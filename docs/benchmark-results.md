@@ -18,7 +18,12 @@ GPU unused (`ollama ps`: 100% CPU).
 | Complete answer (slowest of 5) | 6.8 s | 10.1 s |
 
 A two-part question in the UI takes about 13 s to the full answer and about 24 s including the
-LLM hallucination check.
+check of the answer against its sources.
+
+These CPU numbers were recorded before PR #9. At that time, simple questions with a strong match
+skipped the answer check. Since #9, every answer that has sources is checked: deterministic checks
+run first, and the LLM runs only when the result is unclear (see
+[engineering-journey.md](engineering-journey.md)).
 
 ---
 
@@ -49,9 +54,12 @@ Phase 1 optimizations achieved **23% latency reduction** while all 8 benchmark q
 - **Complex queries:** K=5 documents (~3000 tokens)
 - **Location:** `nodes.py:522-530`
 
-### 2. Hallucination Check Bypass
-- Skip LLM hallucination check for simple queries with retrieval score ≥70%
-- **Location:** `nodes.py:769-787`
+### 2. Answer-check bypass (removed in PR #9)
+- At the time: skipped the LLM answer check for simple queries with a retrieval score of 70% or more
+- **Location then:** `nodes.py:769-787`
+- **Removed later:** a strong match doesn't show that the answer stays within the document. Live
+  testing found an invented answer that was never checked. Every sourced answer is now checked
+  (see [engineering-journey.md](engineering-journey.md)).
 
 ## Benchmark Results (8 Queries)
 
@@ -77,11 +85,11 @@ Phase 1 optimizations achieved **23% latency reduction** while all 8 benchmark q
 
 All simple queries correctly triggered:
 - ✅ Adaptive K=2 (2 sources returned)
-- ✅ Hallucination bypass (`hallucination_skip_simple_highconf`)
+- ✅ Answer-check bypass (`hallucination_skip_simple_highconf`, removed in PR #9)
 
 ## Files Changed
 
-- `backend/rag/nodes.py` - Adaptive K + hallucination bypass
+- `backend/rag/nodes.py` - Adaptive K + answer-check bypass (bypass removed in PR #9)
 - `backend/benchmark_e2e.py` - E2E benchmark script (new)
 - `backend/scripts/check_latency.py` - Quick latency test (new)
 
@@ -284,7 +292,7 @@ The **3x latency difference** (4.5s vs 46.1s) is directly correlated with **answ
 
 ### 3. Optimization Verification
 - ✅ All simple queries used K=2 sources
-- ✅ Hallucination bypass triggered for high-confidence retrievals
+- ✅ Answer-check bypass triggered for high-confidence retrievals (bypass removed in PR #9)
 - ✅ Complex query (SQL vs NoSQL) correctly used K=3+ sources
 
 ## Conclusion
