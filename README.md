@@ -5,6 +5,8 @@
 
 **Ask questions about your own documents and get answers with their sources, entirely on your own computer.**
 
+[English](#try-it-on-your-pc-windows-no-gpu-needed) · [עברית](#בעברית)
+
 Axiom RAG is a local-first document Q&A app: a React frontend and a FastAPI + LangGraph backend
 that combines hybrid search (vectors + BM25), cross-encoder reranking and a check of each answer against its sources,
 with a local LLM through Ollama. No cloud services, no API keys, and it runs without a GPU.
@@ -78,6 +80,27 @@ Settings live in `backend/.env` (see [`backend/.env.example`](backend/.env.examp
 | Answers are very slow | Run `Start-Axiom.bat -Model llama3.2:1b`. |
 
 </details>
+
+## בעברית
+
+בעזרת **Axiom RAG** אפשר לשאול שאלות על המסמכים שלכם, כמו קובצי PDF, Word
+וטקסט, ולקבל תשובה עם הפניה למקור. הכל רץ אצלכם במחשב, בלי ענן ובלי מפתחות
+API, ולא צריך כרטיס מסך.
+
+### הפעלה ב-Windows
+
+1. לוחצים על הכפתור הירוק **Code**, ואז על **Download ZIP** כדי להוריד את הקובץ.
+2. מחלצים את הקובץ לתיקייה, למשל `C:\Axiom` או כל תיקייה אחרת.
+3. לוחצים פעמיים על הקובץ **Start-Axiom.bat** שבתיקייה.
+4. בפעם הראשונה ההתקנה לוקחת 10-20 דקות וכ-5GB מקום. [זמן ההפעלה השנייה, נמדד]
+5. הדפדפן נפתח לבד. מעלים מסמך ושואלים שאלה.
+
+### כדאי לדעת
+
+- התשובה הראשונה מתחילה להופיע תוך כ-2 שניות במחשב חזק (מדידה על מעבד בלבד).
+  במחשב נייד זה יכול לקחת יותר.
+- [שורת מהירות עם כרטיס מסך, אחרי המדידה]
+- הממשק באנגלית. אפשר לשאול גם בעברית. איכות התשובה בעברית תלויה במודל.
 
 ## Architecture
 
