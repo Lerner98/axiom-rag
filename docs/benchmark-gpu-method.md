@@ -12,7 +12,7 @@ file next to the numbers it affects.
 | A | `llama3.1:8b` | `Start-Axiom.bat` (auto mode: the one-click GPU path) | README GPU row and benchmark-results.md |
 | B | `llama3.2:3b` | `setup.ps1 -Mode gpu -Model llama3.2:3b` | benchmark-results.md only, to compare like for like with the CPU row |
 
-The CPU numbers already in the README and in benchmark-results.md stay unchanged.
+The CPU numbers are measured again on the current code (runs C1 and C2 below). The old CPU numbers stay in benchmark-results.md, labelled "measured before #9".
 
 ## Instrument (the same one as the CPU numbers)
 
@@ -23,12 +23,23 @@ The CPU numbers already in the README and in benchmark-results.md stay unchanged
   median time to the complete answer, and the slowest complete answer of the five.
 - The complete-answer time runs until the stream closes, so it includes the answer check.
 
-**Known difference from the CPU row.** The CPU numbers were recorded before PR #9. Before that
-change, simple questions with a strong match skipped the answer check. Since #9, every answer
-with sources is checked: deterministic checks first, and the LLM only when the overlap is
-ambiguous. A GPU run on current `main` can therefore check answers that the CPU run skipped. The
-results file states this next to the comparison. Re-running the CPU numbers is not part of this
-task.
+**Re-measuring CPU on the current code (added 2026-11-30, before any run).** The existing CPU
+numbers were recorded before PR #9. Before that change, simple questions with a strong match
+skipped the answer check. Since #9, every answer with sources is checked: deterministic checks
+first, and the LLM only when the overlap is ambiguous. So that the README's CPU and GPU rows are
+measured the same way, the CPU numbers are measured again on this branch's code:
+
+| Run | Model | How it is started | Threads |
+|---|---|---|---|
+| C1 | `llama3.2:3b` | `setup.ps1 -Mode cpu` | all (`OLLAMA_NUM_THREAD` unset) |
+| C2 | `llama3.2:3b` | `setup.ps1 -Mode cpu` | 4 (`OLLAMA_NUM_THREAD=4` in `backend/.env`) |
+
+- The same tool, document and questions as above, on the same PC. GPU unused: `ollama ps` must
+  show `100% CPU` right after each run, or the run is invalid.
+- The new C1 and C2 numbers replace the CPU rows in the README. The old CPU numbers stay in
+  benchmark-results.md, labelled "measured before #9".
+- CPU runs don't use the GPU, so they don't wait for the GPU turn. They run only when the
+  internet is up, because setup checks online sources while it starts.
 
 ## Conditions
 
