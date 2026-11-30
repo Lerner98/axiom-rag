@@ -1,15 +1,58 @@
 # Benchmark Results
 
-> **Two sets of numbers.** The current CPU-only measurements come first and match the README.
+> **Two sets of numbers.** The current CPU and GPU measurements come first and match the README.
 > Everything below them is the **original optimization history**, measured with
 > `llama3.1:8b` on a 6 GB GPU against an internal 8-query rubric; it shows how the
 > pipeline was tuned, not what a CPU-only machine will see.
 
-## Current: CPU-only (`llama3.2:3b`, `COMPUTE_DEVICE=cpu`)
+## Current (measured 2026-11-30 on the current code, after PR #9)
 
-Measured with `backend/scripts/benchmark_latency.py` (5 questions over
-`sample-docs/northwind-remote-work-policy.md`, through the HTTP API) on an Intel Core Ultra 9 285K,
-GPU unused (`ollama ps`: 100% CPU).
+Method, written before the runs: [benchmark-gpu-method.md](benchmark-gpu-method.md).
+Measured with `backend/scripts/benchmark_latency.py`, unmodified (5 questions over
+`sample-docs/northwind-remote-work-policy.md`, through the HTTP API, one run), on one desktop:
+Intel Core Ultra 9 285K and NVIDIA GeForce RTX 5080 (16 GB), driver 610.60, Ollama 0.40.18.
+Each app was started through `setup.ps1`, which loads the model before the first question.
+
+| Run | Model | Where it ran | First words (median) | Complete answer (median) | Slowest of 5 |
+|---|---|---|---|---|---|
+| C1 | `llama3.2:3b` | CPU, all threads | 2.2 s | 5.6 s | 6.9 s |
+| C2 | `llama3.2:3b` | CPU, 4 threads (`OLLAMA_NUM_THREAD=4`) | 3.3 s | 8.1 s | 10.3 s |
+| A | `llama3.1:8b` (one-click GPU default) | GPU | 1.1 s | 1.6 s | 5.4 s |
+| B | `llama3.2:3b` (same model as the CPU rows) | GPU | 1.1 s | 1.4 s | 4.8 s |
+
+**Where it ran, checked after each run with `ollama ps`:** C1 and C2 showed `100% CPU`, and A and
+B showed `100% GPU`. GPU memory in use rose from 869 to 5,896 MiB for A, and from 824 to
+3,329 MiB for B. Ollama's log for C2 shows `threads = 4` for the benchmark.
+
+**Reading the numbers.**
+
+- On the GPU, the first words arrive in about 1.1 s for both models. Most of that time is
+  search and reranking on the processor, not the language model.
+- On the GPU runs, and in C2, the slowest answer is the first question: about 3.5 s slower
+  than the median on the GPU. The first request after startup appears to pay a one-time
+  loading cost.
+- In every run, the stolen-laptop answer was marked as not supported by the sources, although
+  it matches the policy (lines 32-33). That is a false alarm by the answer check, recorded here
+  for a later fix.
+
+### Second start (the app is already installed, and Ollama is not running beforehand)
+
+Timed from launching `setup.ps1` (what `Start-Axiom.bat` runs) until it prints `Ready`,
+three valid runs per path.
+
+| Path | Runs | Median |
+|---|---|---|
+| `-Mode cpu` | 19.7 s, 20.0 s, 20.0 s | 20.0 s |
+| auto (GPU, `llama3.1:8b`) | 39.3 s, 19.2 s, 19.6 s | 19.6 s |
+
+The first CPU attempt (101.4 s) is excluded: setup downloaded `llama3.2:3b` again during that
+run, so it wasn't a second start. The first GPU run was slower, which suggests the model file
+wasn't yet cached in memory.
+
+### CPU, measured before #9 (kept for reference)
+
+Same tool and questions, `llama3.2:3b`, CPU only. At that time, simple questions with a strong
+match skipped the answer check.
 
 | Metric | All threads | Limited to 4 threads |
 |---|---|---|
@@ -17,13 +60,8 @@ GPU unused (`ollama ps`: 100% CPU).
 | Complete answer (median) | 4.5 s | 6.2 s |
 | Complete answer (slowest of 5) | 6.8 s | 10.1 s |
 
-A two-part question in the UI takes about 13 s to the full answer and about 24 s including the
+A two-part question in the UI took about 13 s to the full answer and about 24 s including the
 check of the answer against its sources.
-
-These CPU numbers were recorded before PR #9. At that time, simple questions with a strong match
-skipped the answer check. Since #9, every answer that has sources is checked: deterministic checks
-run first, and the LLM runs only when the result is unclear (see
-[engineering-journey.md](engineering-journey.md)).
 
 ---
 

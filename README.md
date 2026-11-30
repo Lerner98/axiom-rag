@@ -46,12 +46,15 @@ Everything runs on your computer. Your documents never leave it.
 finds one, it uses `llama3.1:8b` on the GPU. Otherwise it runs `llama3.2:3b` on the processor
 (CPU mode), or `llama3.2:1b` on PCs with less than 8 GB of memory.
 
-| Measured on an Intel Core Ultra 9 285K, CPU only (GPU unused) | Time |
-|---|---|
-| First words of the answer (median) | 2.1 s |
-| Complete answer (median / slowest of 5) | 4.5 s / 6.8 s |
-| Same, limited to 4 CPU threads (closer to a typical laptop) | 6.2 s / 10.1 s |
-| Two-part question in the UI (the recording above) | ~13 s to full answer, ~24 s with the answer check |
+| Measured on one desktop (Intel Core Ultra 9 285K, NVIDIA RTX 5080) | First words (median) | Complete answer (median / slowest of 5) |
+|---|---|---|
+| CPU only, `llama3.2:3b` (the minimum: no graphics card needed) | 2.2 s | 5.6 s / 6.9 s |
+| CPU only, limited to 4 threads (closer to a typical laptop) | 3.3 s | 8.1 s / 10.3 s |
+| NVIDIA GPU, `llama3.1:8b` (what setup picks with a 6 GB+ GPU) | 1.1 s | 1.6 s / 5.4 s |
+
+A two-part question in the UI (the recording above, CPU only) takes about 13 s to the full answer
+and about 24 s with the answer check. After the first install, starting the app again takes about
+20 s on either path.
 
 A typical office laptop is slower than this desktop. As an estimate (not measured), expect roughly
 10-40 seconds per answer. Details: [docs/benchmark-results.md](docs/benchmark-results.md).
