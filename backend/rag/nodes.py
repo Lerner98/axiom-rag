@@ -704,6 +704,12 @@ class RAGNodes:
     # HALLUCINATION CHECK (HYBRID: FAST + LLM)
     # ========================================================================
     
+    @staticmethod
+    def _overlap_text(text: str) -> str:
+        """Lower-case words, single-spaced, with punctuation stripped from each word's ends."""
+        words = (w.strip(".,;:!?()[]{}\"'`*_–—-") for w in text.lower().split())
+        return " ".join(w for w in words if w)
+
     def _fast_groundedness_check(self, answer: str, sources: list[dict]) -> float:
         """
         Fast deterministic groundedness check using word/trigram overlap.
@@ -716,13 +722,16 @@ class RAGNodes:
         if not sources:
             return 0.5
         
-        # Combine all source content
-        source_text = " ".join(s.get("content", s.get("page_content", "")) for s in sources).lower()
-        
+        # Combine all source content. Both texts are compared as single-spaced words with
+        # punctuation stripped from word ends, so a line wrap in the source ("within\n  4 hours")
+        # or a full stop in the answer ("hours.") doesn't break a match. Inner punctuation is
+        # kept (security@northwind.example, Wi-Fi, 2.5).
+        source_text = self._overlap_text(" ".join(s.get("content", s.get("page_content", "")) for s in sources))
+
         if not source_text.strip():
             return 0.5
-        
-        answer_lower = answer.lower()
+
+        answer_lower = self._overlap_text(answer)
         
         # Stopwords to ignore
         stopwords = {
