@@ -31,9 +31,13 @@ B showed `100% GPU`. GPU memory in use rose from 869 to 5,896 MiB for A, and fro
 - On the GPU runs, and in C2, the slowest answer is the first question: about 3.5 s slower
   than the median on the GPU. The first request after startup appears to pay a one-time
   loading cost.
-- In every run, the stolen-laptop answer was marked as not supported by the sources, although
-  it matches the policy (lines 32-33). That is a false alarm by the answer check, recorded here
-  for a later fix.
+- In these four runs, the stolen-laptop answer was marked as not supported by the sources,
+  although it matches the policy (lines 32-33). That was a false alarm by the answer check: the
+  word overlap compared raw text, so a line break in the source and the answer's final full stop
+  lowered the score. PR #12 fixed it. On 2026-12-03, A and B were run again on main after #12
+  (`2924c24`, still `100% GPU`), and all five answers, including this one, were marked
+  supported in both. The table above keeps the 2026-11-30 timings; the re-runs were for the
+  verdict and were within 0.3 s of them on the median.
 
 ### Second start (the app is already installed, and Ollama is not running beforehand)
 
