@@ -11,7 +11,7 @@ Axiom RAG is a local-first document Q&A app: a React frontend and a FastAPI + La
 that combines hybrid search (vectors + BM25), cross-encoder reranking and a check of each answer against its sources,
 with a local LLM through Ollama. No cloud services, no API keys, and it runs without a GPU.
 
-https://github.com/user-attachments/assets/d03e4569-9bae-48a9-8225-4201de1d4016
+https://github.com/user-attachments/assets/b3862bbe-99cf-40a4-a762-e5d263fe8ec0
 
 *Real recording on CPU only (no graphics card): upload a policy document, ask a two-part question,
 get the answer with the source it came from, then see the answer checked against that source. Real speed.*
