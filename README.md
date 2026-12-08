@@ -229,13 +229,6 @@ End-to-end latency against a running app: `cd backend; .venv\Scripts\python scri
 | [Postmortem PM-002](docs/postmortems/pm-002-langgraph-state-field-silent-drop.md) | A LangGraph state field silently dropped between nodes |
 | [UX design](docs/ux-design.md) | Layout, streaming phases and interaction decisions |
 
-## How I built this
-
-I built Axiom RAG working with AI coding agents. I set the architecture and the quality bar
-(measured benchmarks, postmortems, end-to-end tests from a fresh download) and kept per-folder
-instruction files for the agents. The agents helped with implementation, refactoring and
-verification loops, and I reviewed every change before it landed.
-
 ## License
 
 [MIT](LICENSE)
